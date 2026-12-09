@@ -33,11 +33,28 @@
 
 ## 二、快速开始
 
-如果不想看过程，两个脚本就能搞定：
+先把两个脚本拿下来（仓库里只有这几个文件，clone 到哪都行）：
 
 ```bash
-bash filen-macos-setup.sh --dry-run   # 先看会执行什么，不改系统
-bash filen-macos-setup.sh             # 正式安装：装 FUSE-T、装 CLI、登录、写 LaunchAgent
+cd ~
+git clone https://github.com/chenweil/filen-macos-mount.git
+cd filen-macos-mount
+```
+
+不想用 git 就直接存两个文件到同一个目录：
+
+```bash
+mkdir -p ~/filen-macos-mount && cd ~/filen-macos-mount
+curl -LO https://raw.githubusercontent.com/chenweil/filen-macos-mount/main/filen-macos-setup.sh
+curl -LO https://raw.githubusercontent.com/chenweil/filen-macos-mount/main/filen-mount-watchdog.sh
+chmod +x filen-macos-setup.sh filen-mount-watchdog.sh
+```
+
+**本节和后面所有 `bash filen-macos-*.sh` / `bash filen-mount-watchdog.sh` 都在这个目录里执行。** 不想看过程就这样：
+
+```bash
+bash filen-macos-setup.sh --dry-run     # 先看会执行什么，不改系统
+bash filen-macos-setup.sh               # 正式安装：装 FUSE-T、装 CLI、登录、写 LaunchAgent
 bash filen-mount-watchdog.sh --install  # 装看门狗（强烈建议）
 ```
 
@@ -49,7 +66,7 @@ bash filen-macos-setup.sh --uninstall   # 停自启 + 卸载挂载
 bash filen-mount-watchdog.sh --status   # 看挂载状态 / 失败计数 / 最近日志
 ```
 
-脚本是幂等的：装过的跳过，登录过的不会再问。下面是每一步手动版，以及“为什么必须这么写”。
+脚本是幂等的：装过的跳过，登录过的不会再问。下面是每一步手动版，以及“为什么必须这么写”。如果觉得自己一步步来更放心，可以完全跳过脚本，从第三节开始手写。
 
 ---
 
@@ -194,7 +211,7 @@ command -v node          # 推荐 /opt/homebrew/bin/node
 npm config get prefix    # npm 全局目录，例如 ~/.local
 ```
 
-写入 `~/Library/LaunchAgents/com.<你的用户名>.filen-mount.plist`，把占位符换成实际值：
+写入 `~/Library/LaunchAgents/com.<你的用户名>.filen-mount.plist`。下面模板里的 `<你的用户名>` 和 `.npm-global` **都是占位符**，换成你自己的：`echo $USER` 和 `npm config get prefix`（默认可能是 `~/.npm-global`、`~/.local` 或 `/opt/homebrew`，别照抄）：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
