@@ -405,9 +405,42 @@ filen sync ~/Documents:twoWay:/Documents --continuous
 
 ---
 
-## 十三、参考
+## 十三、剩下的活儿交给 agent
 
-- 配套脚本与本文最新版：https://github.com/chenweil/filen-macos-mount
+安装里只有三处必须人插手：FUSE-T 的 sudo 密码、Filen 账号登录、受限环境里的 launchctl。其余全是判断加命令，交给 agent 很合适。所以仓库里放了一份 [AGENTS.md](https://github.com/chenweil/filen-macos-mount/blob/main/AGENTS.md)，专门写给 agent 看，不是写给人看的。
+
+用法：把仓库地址丢给 agent，附一句：
+
+```
+按 https://github.com/chenweil/filen-macos-mount 的 AGENTS.md，在这台 Mac 上把 Filen 挂载装好。
+装完把 7 条完成判据逐条验证完再回复我；需要我输密码或登录时停下来告诉我。
+```
+
+`AGENTS.md` 里让 agent 认了这些约束：
+
+| 约束 | 为什么写进文件 |
+|---|---|
+| 不许用 `curl ... \| bash` 装 CLI | agent 最爱抄官方页第一条命令，抄了必崩 |
+| 不许 `sudo npm`、不改 shell 配置、不加 `filen()` 函数 | agent 为了让命令“能跑”很爱动 PATH 和 rc 文件 |
+| 挂载点必须在 `$HOME` 之下 | 省掉一次硬报错 |
+| 只碰 `com.<用户名>.filen-*` 两个 label | 防止它顺手 `bootout` 掉你别的自启 |
+| 不代填、不记录、不回显 Filen 凭据 | 密码不该进任何文件 |
+| launchctl 被拦时生成 `.command` 文件交回人类 | 避免它为了“成功”去绕沙箱 |
+| 失败要先把启动项卸干净再报告 | 不留无人值守的半挂载 |
+| 结尾按固定格式交报告（判据 pass/fail） | 你能一眼看出它到底装到哪了 |
+
+它还会自己探测 `sudo -n true`、`filen whoami`、`launchctl print gui/$(id -u)`，只在真需要人的时候弹一句“到你了”，不抢密码、不刷屏。
+
+所以你实际只需要做两件事：输一次管理员密码、登录一次 Filen。剩下的包括自启配置、看门狗安装、写通道回读验证、失败回滚，都由它跑完。
+
+> 如果 agent 跑在沙箱里（第七节坑 1），它会停在 launchctl 那一步，生成 `~/Desktop/filen-install.command` 让你双击。这不是它偷懒，是策略限制。
+
+---
+
+## 十四、参考
+
+- 配套脚本与本文最新版：https://github.com/chenweil/filen-macos-mount （网页版 https://chenweil.github.io/filen-macos-mount/）
+- 给 agent 的安装规程：https://github.com/chenweil/filen-macos-mount/blob/main/AGENTS.md
 - 产品页：https://filen.io/products/cli
 - 官方文档：https://docs.filen.io/docs/cli/
 - 命令参考（v0.0.39）：https://docs.cli.filen.io/
