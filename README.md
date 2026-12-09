@@ -37,7 +37,13 @@ bash filen-mount-watchdog.sh --install  # 看门狗，强烈建议装
 
 ## 二、装完怎么用
 
-`~/Filen` 就是普通目录，Finder、编辑器、`cp -r` 都照常。配额看 `df -h ~/Filen`。
+`~/Filen` 就是普通目录，Finder、编辑器、`cp -r` 都照常。侧边栏里那个带弹出按钮的 Filen 就是挂上来的卷：
+
+![Finder 侧边栏里的 Filen 挂载卷](docs/images/finder-demo.png)
+
+配额看 `df -h ~/Filen`，或者选中卷按 ⌘I——格式是 NFS，容量就是账号配额：
+
+![Filen 卷的简介：NFS、53.69 GB](docs/images/finder-info.png)
 
 | 操作 | 命令 |
 |---|---|
